@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DKL — личный кабинет</title>
+  <style>
+    :root {
+      --bg: #f8f5fb;
+      --panel: #ffffff;
+      --text: #1f2333;
+      --muted: #73778a;
+      --purple: #5b2bbd;
+      --purple-dark: #351574;
+      --purple-soft: #efe8ff;
+      --orange-brand: #ff6b2b;
+      --magenta-brand: #c6248f;
+      --blue-brand: #2447d8;
+      --green: #25b978;
+      --orange: #ff8a3d;
+      --yellow: #f4ba28;
+      --red: #ef6b6b;
+      --line: #e8e3f0;
+      --shadow: 0 16px 45px rgba(74, 39, 134, 0.09);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255,107,43,.09), transparent 34%),
+        radial-gradient(circle at top right, rgba(91,43,189,.12), transparent 30%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .app {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 26px 20px;
+      background: rgba(255,255,255,0.86);
+      border-right: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 34px;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -1px;
+    }
+
+    .logo-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--orange-brand), var(--magenta-brand) 48%, var(--blue-brand));
+      transform: rotate(-18deg);
+      box-shadow: 0 10px 24px rgba(198,36,143,.25);
+    }
+
+    .nav { display: grid; gap: 6px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      color: #4d5065;
+      font-weight: 650;
+      font-size: 15px;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(91,43,189,.13), rgba(255,107,43,.11));
+      color: var(--purple-dark);
+    }
+
+    .nav-icon {
+      width: 24px;
+      text-align: center;
+      font-size: 18px;
+    }
+
+    .sidebar-card {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 24px;
+      padding: 22px;
+      border-radius: var(--radius);
+      background: linear-gradient(160deg, #fff5ef, #ffffff 48%, #efe6ff);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .sidebar-card:after {
+      content: "";
+      position: absolute;
+      right: -28px;
+      bottom: -34px;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--orange-brand), var(--purple));
+      opacity: .22;
+    }
+
+    .badge {
+      display: inline-flex;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #ffe5d7;
+      color: #ba4a14;
+      font-size: 12px;
+      font-weight: 800;
+      margin-left: 8px;
+    }
+
+    .main { display: grid; grid-template-rows: 82px 1fr; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 34px;
+      background: rgba(255,255,255,0.76);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      position: sticky;
+      top: 0;
+      z-index: 4;
+    }
+
+    .location, .actions, .user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #484b5e;
+      font-weight: 650;
+      font-size: 14px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 22px rgba(0,0,0,.03);
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ffe1a9, #7fc8ff);
+      display: grid;
+      place-items: center;
+      font-weight: 850;
+      color: #25314b;
+    }
+
+    .content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 28px;
+      padding: 34px;
+      max-width: 1500px;
+      width: 100%;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      margin-bottom: 8px;
+      font-size: 34px;
+      letter-spacing: -0.8px;
+    }
+
+    .hero-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .subtitle { color: var(--muted); font-size: 17px; margin-bottom: 0; }
+
+    .mode-switch {
+      display: inline-flex;
+      padding: 5px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 24px rgba(91, 43, 189, .08);
+      white-space: nowrap;
+    }
+
+    .mode-switch span {
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 850;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .mode-switch .active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--purple), var(--orange-brand));
+    }
+
+    .grid { display: grid; gap: 24px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .health-card {
+      display: grid;
+      grid-template-columns: .82fr 1.18fr 1.15fr;
+      gap: 24px;
+      padding: 28px;
+      align-items: stretch;
+    }
+
+    .kpi-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .kpi-card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(145deg, #fff, #fbf8ff);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .kpi-main {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      flex: 1;
+      min-height: 96px;
+    }
+
+    .kpi-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .kpi-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--purple);
+    }
+
+    .kpi-dot.orange { background: var(--orange-brand); }
+
+    .kpi-trend {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .kpi-comment {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .period-tabs {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 999px;
+      background: #f3eefb;
+      border: 1px solid var(--line);
+      margin-top: 12px;
+    }
+
+    .period-tabs span {
+      padding: 8px 11px;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .period-tabs .active {
+      color: #fff;
+      background: linear-gradient(135deg, var(--purple), var(--orange-brand));
+    }
+
+    .mini-chart {
+      height: 244px;
+      margin-top: 18px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fff, #fbf8ff);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mini-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .chart-key {
+      display: flex;
+      gap: 14px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .key-item { display: inline-flex; align-items: center; gap: 6px; }
+    .key-line { width: 18px; height: 3px; border-radius: 999px; background: var(--purple); }
+    .key-line.orange { background: var(--orange-brand); }
+
+
+    .score {
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: -1.2px;
+    }
+
+    .score span {
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .good { color: var(--green); font-weight: 850; }
+    .warn { color: var(--orange); font-weight: 850; }
+    .medium { color: #b17800; font-weight: 850; }
+
+        .health-list { display: grid; gap: 15px; }
+
+    .health-row {
+      display: grid;
+      grid-template-columns: 14px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .health-row.extended {
+      grid-template-columns: 14px 1fr auto;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .health-row.extended:last-of-type { border-bottom: none; }
+
+    .impact {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      font-size: 12px;
+      min-width: 132px;
+      text-align: right;
+    }
+
+    .impact-line {
+      color: var(--muted);
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    .impact-line strong {
+      color: var(--purple-dark);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .impact-line.potential strong { color: var(--orange-brand); }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+    .dot.yellow { background: var(--yellow); }
+    .dot.orange { background: var(--orange); }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 18px;
+      margin: 8px 0 14px;
+    }
+
+    .section-head h2 { margin: 0; font-size: 24px; }
+    .link { color: var(--purple-dark); font-weight: 850; font-size: 14px; }
+
+    .news-grid, .products, .boost-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .boost-card {
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .boost-points {
+      display: inline-flex;
+      margin-top: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #fff0e7;
+      color: #df6421;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .mini-card { padding: 20px; }
+
+    .mini-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: #edf9f3;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      margin-bottom: 12px;
+    }
+
+    .mini-icon.orange { background: #fff0e7; }
+    .mini-icon.purple { background: #f3ebff; }
+    .muted { color: var(--muted); }
+
+    .results, .chart-card, .study-card { padding: 24px; }
+
+    .result-row {
+      display: grid;
+      grid-template-columns: 1fr 135px 180px 22px;
+      gap: 16px;
+      align-items: center;
+      padding: 17px 0;
+      border-top: 1px solid var(--line);
+      font-size: 15px;
+    }
+
+    .pill {
+      justify-self: start;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 850;
+      background: #e8f8ef;
+      color: #159561;
+    }
+
+    .pill.orange { background: #fff0e7; color: #df6421; }
+    .pill.pro { background: #efe8ff; color: var(--purple-dark); }
+
+    .insights-grid {
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 20px;
+    }
+
+    .chart {
+      height: 230px;
+      margin-top: 18px;
+      border-radius: 18px;
+      background:
+        linear-gradient(to right, rgba(232,227,240,.9) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(232,227,240,.9) 1px, transparent 1px),
+        linear-gradient(180deg, #fff, #fbf8ff);
+      background-size: 25% 100%, 100% 25%, 100% 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .chart-point {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--orange-brand);
+      border: 3px solid #fff;
+      box-shadow: 0 5px 12px rgba(255,107,43,.3);
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .study-card { background: linear-gradient(160deg, #ffffff, #fff5ef); }
+
+    .study-item {
+      padding: 16px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .study-item:first-of-type { border-top: none; }
+
+    .study-tag {
+      display: inline-flex;
+      margin-bottom: 8px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: #ffe5d7;
+      color: #ba4a14;
+      font-size: 12px;
+      font-weight: 850;
+    }
+
+    .product { overflow: hidden; }
+
+    .product-image {
+      height: 116px;
+      background: linear-gradient(135deg, #fff1e9, #efe8ff);
+      display: grid;
+      place-items: center;
+      font-size: 46px;
+    }
+
+    .product-body { padding: 18px; }
+
+    .price {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    .old-price { color: var(--muted); text-decoration: line-through; font-size: 13px; }
+    .discount { color: var(--red); font-size: 13px; }
+
+    button, .button {
+      border: none;
+      border-radius: 13px;
+      padding: 13px 18px;
+      background: linear-gradient(135deg, var(--purple), var(--magenta-brand));
+      color: #fff;
+      font-weight: 850;
+      cursor: pointer;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .button.secondary {
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+      width: 100%;
+    }
+
+    .family { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .person {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+      min-width: 145px;
+    }
+
+    .person.active { border-color: var(--orange-brand); box-shadow: 0 0 0 4px #fff0e7; }
+
+    .cta-banner {
+      display: grid;
+      grid-template-columns: 1.2fr repeat(5, 1fr) 140px;
+      gap: 18px;
+      align-items: center;
+      padding: 26px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--purple-dark), var(--magenta-brand) 58%, var(--orange-brand));
+      color: #fff;
+      margin-top: 6px;
+    }
+
+    .cta-item { font-size: 13px; opacity: .92; }
+    .cta-item strong { display: block; font-size: 24px; margin-bottom: 7px; }
+    .cta-banner .button { background: #fff; color: var(--purple-dark); }
+
+    .right-col { display: grid; gap: 24px; align-content: start; }
+
+    .plan-card {
+      min-height: 300px;
+      padding: 28px;
+      background: linear-gradient(150deg, #fff3ed, #ffffff 48%, #efe6ff);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plan-card:after {
+      content: "📝";
+      position: absolute;
+      right: 22px;
+      bottom: 12px;
+      font-size: 112px;
+      opacity: .34;
+      transform: rotate(-8deg);
+    }
+
+    .recommend-card { padding: 20px; display: grid; gap: 18px; }
+
+    .recommend-item {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .map {
+      height: 140px;
+      border-radius: 18px;
+      background:
+        linear-gradient(45deg, transparent 48%, rgba(255,107,43,.22) 49%, rgba(255,107,43,.22) 51%, transparent 52%),
+        linear-gradient(135deg, #eef1f4, #fff3df);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+
+    .map span {
+      width: 52px;
+      height: 52px;
+      border-radius: 50% 50% 50% 8px;
+      transform: rotate(-45deg);
+      background: linear-gradient(135deg, var(--purple), var(--orange-brand));
+      display: grid;
+      place-items: center;
+    }
+
+    .map span b { transform: rotate(45deg); }
+
+    .disclaimer {
+      text-align: center;
+      color: #a0a3b2;
+      font-size: 13px;
+      margin: 24px 0 0;
+    }
+
+    @media (max-width: 1180px) {
+      .app { grid-template-columns: 92px 1fr; }
+      .sidebar { padding: 22px 14px; }
+      .logo span, .nav-label, .sidebar-card { display: none; }
+      .nav-item { justify-content: center; }
+      .content { grid-template-columns: 1fr; }
+      .right-col { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 760px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .topbar { padding: 0 18px; }
+      .location { display: none; }
+      .content { padding: 22px; }
+      .hero-head, .health-card, .news-grid, .products, .boost-grid, .cta-banner, .right-col, .insights-grid { grid-template-columns: 1fr; display: grid; }
+      .result-row { grid-template-columns: 1fr; gap: 6px; }
+      h1 { font-size: 28px; }
+      .mode-switch { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo"><div class="logo-mark"></div><span>DKL</span></div>
+      <nav class="nav">
+        <a class="nav-item active" href="#"><span class="nav-icon">⌂</span><span class="nav-label">Главная</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">↗</span><span class="nav-label">Результаты</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">▤</span><span class="nav-label">История заказов</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">✦</span><span class="nav-label">Рекомендации</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">◷</span><span class="nav-label">Чекапы и скрининги</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">👥</span><span class="nav-label">Семейный кабинет</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⌖</span><span class="nav-label">Адреса и офисы</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">%</span><span class="nav-label">Акции</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">?</span><span class="nav-label">Помощь</span></a>
+        <a class="nav-item" href="#"><span class="nav-icon">⚙</span><span class="nav-label">Настройки</span></a>
+      </nav>
+
+      <div class="sidebar-card">
+        <h3>DKL Health+ <span class="badge">Pro</span></h3>
+        <p class="muted">Персональный план здоровья, динамика анализов и научные обзоры.</p>
+        <a class="button secondary" href="#">Подробнее</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div></div>
+        <div class="actions">
+          <div class="location">⌖ Москва, ул. Лесная, 1</div>
+          <div class="icon-btn">💬</div>
+          <div class="icon-btn">🔔</div>
+          <div class="user"><div class="avatar">П</div>Павел⌄</div>
+        </div>
+      </header>
+
+      <section class="content">
+        <div class="grid">
+          <div class="hero-head">
+            <div>
+              <h1>Добрый вечер, Павел!</h1>
+              <p class="subtitle">Мы следим за вашим здоровьем и подсказываем следующий лучший шаг</p>
+            </div>
+            <div class="mode-switch" aria-label="Переключение режима личного кабинета">
+              <span>Базовый</span>
+              <span class="active">Pro</span>
+            </div>
+          </div>
+
+          <section class="card health-card">
+            <div class="kpi-stack">
+              <article class="kpi-card">
+                <div class="kpi-label"><span class="kpi-dot"></span>Индекс здоровья</div>
+                <div class="kpi-main">
+                  <div>
+                    <div class="score">78 <span>/ 100</span></div>
+                    <div class="kpi-trend good">↑ +4 за 90 дней</div>
+                  </div>
+                </div>
+                <p class="kpi-comment">Хороший уровень. Потенциал роста до 85 после выполнения рекомендаций.</p>
+              </article>
+              <article class="kpi-card">
+                <div class="kpi-label"><span class="kpi-dot orange"></span>Биологический возраст</div>
+                <div class="kpi-main">
+                  <div>
+                    <div class="score">34 <span>года</span></div>
+                    <div class="kpi-trend good">−3 года от паспортного</div>
+                  </div>
+                </div>
+                <p class="kpi-comment">Главный вклад: сердце, ферритин и метаболический профиль.</p>
+              </article>
+            </div>
+
+            <div>
+              <div class="section-head" style="margin-top:0">
+                <div>
+                  <h2>Динамика показателей</h2>
+                  <p class="muted" style="margin:4px 0 0">Индекс здоровья и биологический возраст</p>
+                </div>
+              </div>
+              <div class="period-tabs" aria-label="Выбор периода динамики">
+                <span>Месяц</span>
+                <span class="active">Квартал</span>
+                <span>Год</span>
+                <span>Всё время</span>
+              </div>
+              <div class="mini-chart" aria-label="График динамики индекса здоровья и биологического возраста">
+                <svg viewBox="0 0 620 244" preserveAspectRatio="none">
+                  <line x1="54" y1="36" x2="54" y2="196" stroke="#d8d0e7" stroke-width="1.5"/>
+                  <line x1="566" y1="36" x2="566" y2="196" stroke="#d8d0e7" stroke-width="1.5"/>
+                  <line x1="54" y1="196" x2="566" y2="196" stroke="#d8d0e7" stroke-width="1.5"/>
+
+                  <text x="20" y="40" fill="#73778a" font-size="11">90</text>
+                  <text x="20" y="86" fill="#73778a" font-size="11">80</text>
+                  <text x="20" y="132" fill="#73778a" font-size="11">70</text>
+                  <text x="20" y="178" fill="#73778a" font-size="11">60</text>
+                  <text x="576" y="40" fill="#73778a" font-size="11">36</text>
+                  <text x="576" y="86" fill="#73778a" font-size="11">34</text>
+                  <text x="576" y="132" fill="#73778a" font-size="11">32</text>
+                  <text x="576" y="178" fill="#73778a" font-size="11">30</text>
+
+                  <text x="54" y="224" fill="#73778a" font-size="11">март</text>
+                  <text x="218" y="224" fill="#73778a" font-size="11">апрель</text>
+                  <text x="392" y="224" fill="#73778a" font-size="11">май</text>
+                  <text x="534" y="224" fill="#73778a" font-size="11">июнь</text>
+
+                  <text x="54" y="20" fill="#5b2bbd" font-size="11" font-weight="700">Индекс</text>
+                  <text x="494" y="20" fill="#ff6b2b" font-size="11" font-weight="700">Биовозраст</text>
+
+                  <path d="M 54 150 C 120 140, 162 132, 224 122 S 336 98, 410 90 S 500 72, 566 58" fill="none" stroke="#5b2bbd" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M 54 84 C 130 88, 178 94, 238 100 S 346 112, 410 116 S 508 126, 566 130" fill="none" stroke="#ff6b2b" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M 54 150 C 120 140, 162 132, 224 122 S 336 98, 410 90 S 500 72, 566 58 L 566 196 L 54 196 Z" fill="rgba(91,43,189,.09)"/>
+                </svg>
+              </div>
+              <div class="chart-key">
+                <span class="key-item"><span class="key-line"></span>Индекс здоровья</span>
+                <span class="key-item"><span class="key-line orange"></span>Биологический возраст</span>
+              </div>
+            </div>
+
+            <div class="health-list">
+              <div class="section-head" style="margin-top:0"><h2>Вклад в индекс</h2></div>
+              <div class="health-row extended"><span class="dot"></span><span>Иммунитет<br><small class="muted">В норме, поддерживать текущий режим</small></span><span class="impact"><span class="impact-line">Текущий вклад: <strong>+8</strong></span><span class="impact-line potential">Можно улучшить: <strong>+1</strong></span></span></div>
+              <div class="health-row extended"><span class="dot"></span><span>Энергия<br><small class="muted">Ферритин улучшился, важно удержать динамику</small></span><span class="impact"><span class="impact-line">Текущий вклад: <strong>+6</strong></span><span class="impact-line potential">Можно улучшить: <strong>+3</strong></span></span></div>
+              <div class="health-row extended"><span class="dot yellow"></span><span>Обмен веществ<br><small class="muted">Проверить глюкозу, HbA1c и липиды</small></span><span class="impact"><span class="impact-line">Текущий вклад: <strong>+2</strong></span><span class="impact-line potential">Можно улучшить: <strong>+6</strong></span></span></div>
+              <div class="health-row extended"><span class="dot"></span><span>Сердце<br><small class="muted">Сильная зона, плановый контроль</small></span><span class="impact"><span class="impact-line">Текущий вклад: <strong>+11</strong></span><span class="impact-line potential">Можно улучшить: <strong>+1</strong></span></span></div>
+              <div class="health-row extended"><span class="dot orange"></span><span>Витамины<br><small class="muted">Витамин D ниже целевого уровня</small></span><span class="impact"><span class="impact-line">Текущий вклад: <strong>−9</strong></span><span class="impact-line potential">Можно улучшить: <strong>+7</strong></span></span></div>
+              <a class="button secondary" href="#">Открыть карту здоровья</a>
+            </div>
+          </section>
+
+          <section>
+            <div class="section-head">
+              <div>
+                <h2>Что сделать, чтобы повысить индекс здоровья</h2>
+                <p class="muted" style="margin:4px 0 0">Приоритеты рассчитаны по вашим результатам и потенциальному влиянию на индекс</p>
+              </div>
+              <a class="link" href="#">Все рекомендации</a>
+            </div>
+            <div class="boost-grid">
+              <article class="card boost-card">
+                <div class="mini-icon orange">☀️</div>
+                <h3>Поднять витамин D</h3>
+                <p class="muted">Повторить 25-OH витамин D через 6–8 недель и обсудить коррекцию с врачом.</p>
+                <span class="boost-points">+7 баллов к индексу</span>
+              </article>
+              <article class="card boost-card">
+                <div class="mini-icon">🧪</div>
+                <h3>Удержать железо</h3>
+                <p class="muted">Контролировать ферритин и общий анализ крови, чтобы не потерять положительную динамику.</p>
+                <span class="boost-points">+4 балла к индексу</span>
+              </article>
+              <article class="card boost-card">
+                <div class="mini-icon purple">🏃</div>
+                <h3>Проверить метаболизм</h3>
+                <p class="muted">Добавить глюкозу, липидный профиль и HbA1c для оценки обмена веществ.</p>
+                <span class="boost-points">+5 баллов к индексу</span>
+              </article>
+            </div>
+          </section>
+
+          <div>
+            <div class="section-head"><h2>Что нового</h2><a class="link" href="#">→</a></div>
+            <div class="news-grid">
+              <article class="card mini-card">
+                <div class="mini-icon">↗</div>
+                <h3>Железо</h3>
+                <p class="muted">Улучшился показатель ферритина с 18 до 35 нг/мл</p>
+                <small class="muted">12 мая</small>
+              </article>
+              <article class="card mini-card">
+                <div class="mini-icon orange">↘</div>
+                <h3>Витамин D</h3>
+                <p class="muted">Показатель снизился с 32 до 18 нг/мл</p>
+                <small class="muted">12 мая</small>
+              </article>
+              <article class="card mini-card">
+                <div class="mini-icon purple">⚗</div>
+                <h3>Pro-обзор</h3>
+                <p class="muted">Доступны исследования по витамину D и усталости</p>
+                <small class="muted">Сегодня</small>
+              </article>
+            </div>
+          </div>
+
+          <section class="card results">
+            <div class="section-head"><h2>Последние результаты</h2><a class="link" href="#">Все результаты</a></div>
+            <div class="result-row"><strong>Общий анализ крови</strong><span class="muted">10 мая 2026</span><span class="pill">Норма</span><span>›</span></div>
+            <div class="result-row"><strong>Биохимический анализ крови</strong><span class="muted">10 мая 2026</span><span class="pill orange">2 показателя вне нормы</span><span>›</span></div>
+            <div class="result-row"><strong>25-OH витамин D</strong><span class="muted">5 мая 2026</span><span class="pill orange">Ниже нормы</span><span>›</span></div>
+            <div class="result-row"><strong>Ферритин</strong><span class="muted">5 мая 2026</span><span class="pill">Норма</span><span>›</span></div>
+            <a class="button secondary" style="width:auto;margin-top:14px" href="#">Смотреть все результаты</a>
+          </section>
+
+          <section class="insights-grid">
+            <article class="card chart-card">
+              <div class="section-head">
+                <div>
+                  <h2>Динамика анализов</h2>
+                  <p class="muted" style="margin:4px 0 0">25-OH витамин D за последние 12 месяцев</p>
+                </div>
+                <a class="link" href="#">Сравнить показатели</a>
+              </div>
+              <div class="score" style="font-size:30px">18 <span>нг/мл</span></div>
+              <p class="warn">Ниже оптимального диапазона. Тренд снижается.</p>
+              <div class="chart" aria-label="График динамики витамина D">
+                <svg viewBox="0 0 600 230" preserveAspectRatio="none">
+                  <path d="M 35 75 C 120 84, 150 92, 210 110 S 330 142, 390 130 S 505 154, 565 178" fill="none" stroke="#ff6b2b" stroke-width="5" stroke-linecap="round"/>
+                  <path d="M 35 75 C 120 84, 150 92, 210 110 S 330 142, 390 130 S 505 154, 565 178 L 565 230 L 35 230 Z" fill="rgba(255,107,43,.12)"/>
+                  <line x1="0" y1="92" x2="600" y2="92" stroke="#25b978" stroke-width="2" stroke-dasharray="8 8" opacity=".65"/>
+                </svg>
+                <span class="chart-point" style="left:5%;top:30%"></span>
+                <span class="chart-point" style="left:34%;top:45%"></span>
+                <span class="chart-point" style="left:64%;top:55%"></span>
+                <span class="chart-point" style="left:93%;top:76%"></span>
+              </div>
+              <div class="chart-legend"><span>июнь</span><span>сентябрь</span><span>январь</span><span>май</span></div>
+            </article>
+
+            <article class="card study-card">
+              <div class="section-head"><h2>Pro: исследования</h2><span class="pill pro">Pro</span></div>
+              <p class="muted">Подборка международных публикаций по текущему вопросу: дефицит витамина D и контроль динамики.</p>
+              <div class="study-item">
+                <span class="study-tag">Clinical guideline</span>
+                <h3>Когда повторять витамин D</h3>
+                <p class="muted">Краткое резюме рекомендаций: интервал контроля, факторы сезона и ограничения интерпретации.</p>
+              </div>
+              <div class="study-item">
+                <span class="study-tag">Meta-analysis</span>
+                <h3>Витамин D и усталость</h3>
+                <p class="muted">Обзор доказательств простым языком: что известно, а где данных пока недостаточно.</p>
+              </div>
+              <a class="button secondary" href="#">Открыть Pro-обзор</a>
+            </article>
+          </section>
+
+          <div>
+            <div class="section-head"><div><h2>Рекомендуем для вас</h2><p class="muted" style="margin:4px 0 0">На основе ваших результатов и динамики</p></div><a class="link" href="#">‹  ›</a></div>
+            <div class="products">
+              <article class="card product">
+                <div class="product-image">🧪</div>
+                <div class="product-body">
+                  <h3>Чекап «Железо»</h3>
+                  <p class="muted">Для оценки уровня железа и исключения анемии</p>
+                  <div class="price">2 190 ₽ <span class="old-price">2 730 ₽</span><span class="discount">−20%</span></div>
+                  <a class="button secondary" href="#">Заказать</a>
+                </div>
+              </article>
+              <article class="card product">
+                <div class="product-image">☀️</div>
+                <div class="product-body">
+                  <h3>Витамин D</h3>
+                  <p class="muted">Контроль уровня витамина D через 6–8 недель</p>
+                  <div class="price">1 090 ₽ <span class="old-price">1 360 ₽</span><span class="discount">−20%</span></div>
+                  <a class="button secondary" href="#">Заказать</a>
+                </div>
+              </article>
+              <article class="card product">
+                <div class="product-image">❤️</div>
+                <div class="product-body">
+                  <h3>Липидный профиль</h3>
+                  <p class="muted">Проверка холестерина и риска атеросклероза</p>
+                  <div class="price">1 790 ₽ <span class="old-price">2 240 ₽</span><span class="discount">−20%</span></div>
+                  <a class="button secondary" href="#">Заказать</a>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-head"><h2>Семейный кабинет</h2><a class="link" href="#">Управление →</a></div>
+            <div class="family">
+              <div class="person active"><div class="avatar">П</div><div><strong>Вы</strong><br><span class="muted">Павел</span></div></div>
+              <div class="person"><div class="avatar">А</div><div><strong>Анна</strong><br><span class="muted">Жена</span></div></div>
+              <div class="person"><div class="avatar">М</div><div><strong>Маша</strong><br><span class="muted">Дочь, 8 лет</span></div></div>
+              <div class="person"><div class="avatar">+</div><div><strong>Добавить</strong><br><span class="muted">члена семьи</span></div></div>
+            </div>
+          </div>
+
+          <section class="cta-banner">
+            <div><h2 style="margin-bottom:6px">DKL Health+</h2><p style="margin:0;opacity:.86">Ваш персональный помощник в заботе о здоровье</p></div>
+            <div class="cta-item"><strong>▤</strong>Персональный план</div>
+            <div class="cta-item"><strong>📈</strong>Динамика анализов</div>
+            <div class="cta-item"><strong>🌍</strong>Международные исследования</div>
+            <div class="cta-item"><strong>👥</strong>Семейный кабинет</div>
+            <div class="cta-item"><strong>💬</strong>Поддержка в чате</div>
+            <a class="button" href="#">Подключить</a>
+          </section>
+
+          <p class="disclaimer">Не является диагнозом. Имеются противопоказания. Необходима консультация специалиста.</p>
+        </div>
+
+        <aside class="right-col">
+          <section class="card plan-card">
+            <h2 style="color:var(--purple-dark)">Персональный план здоровья</h2>
+            <p>Мы подготовили рекомендации на основе ваших результатов, динамики и целей.</p>
+            <a class="button" href="#">Посмотреть план</a>
+          </section>
+
+          <section class="card recommend-card">
+            <div class="section-head"><h2>Рекомендации</h2></div>
+            <article class="recommend-item">
+              <h3>🗓 Повторите анализ</h3>
+              <p class="muted">Витамин D рекомендуется проверить через 6–8 недель для контроля динамики.</p>
+              <a class="button secondary" href="#">Записаться</a>
+            </article>
+            <article class="recommend-item">
+              <h3>📊 Pro-статистика</h3>
+              <p class="muted">Сравните динамику с вашей возрастной группой и сезонными нормами.</p>
+              <a class="button secondary" href="#">Открыть</a>
+            </article>
+            <article class="recommend-item">
+              <h3>👨‍⚕️ Консультация врача</h3>
+              <p class="muted">Получите интерпретацию результатов от врача DKL.</p>
+              <a class="button secondary" href="#">Записаться</a>
+            </article>
+            <a class="link" href="#">Все рекомендации</a>
+          </section>
+
+          <section class="card recommend-card">
+            <h2>Ближайший офис</h2>
+            <div class="map"><span><b>DKL</b></span></div>
+            <p><strong>м. Белорусская</strong><br>ул. Лесная, 1</p>
+            <p><span class="good">Сегодня</span> &nbsp; 07:00 — 20:00</p>
+            <a class="link" href="#">Показать все офисы</a>
+          </section>
+        </aside>
+      </section>
+    </main>
+  </div>
+  
+</body>
+</html>
