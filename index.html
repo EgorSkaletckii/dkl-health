@@ -27,6 +27,11 @@
 
     * { box-sizing: border-box; }
 
+    html {
+      width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       margin: 0;
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -35,14 +40,16 @@
         radial-gradient(circle at top right, rgba(91,43,189,.12), transparent 30%),
         var(--bg);
       color: var(--text);
+      overflow-x: hidden;
     }
 
     a { color: inherit; text-decoration: none; }
 
     .app {
       display: grid;
-      grid-template-columns: 280px 1fr;
+      grid-template-columns: 260px minmax(0, 1fr);
       min-height: 100vh;
+      width: 100%;
     }
 
     .sidebar {
@@ -181,11 +188,13 @@
 
     .content {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 340px;
-      gap: 28px;
-      padding: 34px;
-      max-width: 1500px;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 24px;
+      padding: 28px;
+      max-width: 1440px;
       width: 100%;
+      margin: 0 auto;
+      min-width: 0;
     }
 
     h1, h2, h3, p { margin-top: 0; }
@@ -228,7 +237,7 @@
       background: linear-gradient(135deg, var(--purple), var(--orange-brand));
     }
 
-    .grid { display: grid; gap: 24px; }
+    .grid { display: grid; gap: 24px; min-width: 0; }
 
     .card {
       background: var(--panel);
@@ -239,10 +248,11 @@
 
     .health-card {
       display: grid;
-      grid-template-columns: .82fr 1.18fr 1.15fr;
-      gap: 24px;
-      padding: 28px;
+      grid-template-columns: minmax(210px, .78fr) minmax(330px, 1.16fr) minmax(300px, 1.06fr);
+      gap: 20px;
+      padding: 24px;
       align-items: stretch;
+      overflow: hidden;
     }
 
     .kpi-stack {
@@ -349,7 +359,7 @@
 
 
     .score {
-      font-size: 44px;
+      font-size: clamp(34px, 3vw, 44px);
       font-weight: 900;
       letter-spacing: -1.2px;
     }
@@ -418,12 +428,12 @@
       margin: 8px 0 14px;
     }
 
-    .section-head h2 { margin: 0; font-size: 24px; }
+    .section-head h2 { margin: 0; font-size: clamp(20px, 1.7vw, 24px); }
     .link { color: var(--purple-dark); font-weight: 850; font-size: 14px; }
 
     .news-grid, .products, .boost-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
     }
 
@@ -442,6 +452,79 @@
       color: #df6421;
       font-size: 12px;
       font-weight: 900;
+    }
+
+    .health-journey {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .journey-card {
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .journey-card:before {
+      content: "";
+      position: absolute;
+      top: 34px;
+      right: -30px;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple), var(--orange-brand));
+      opacity: .08;
+    }
+
+    .journey-step {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--purple-soft);
+      color: var(--purple-dark);
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .journey-meta {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .journey-effect {
+      display: inline-flex;
+      width: fit-content;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #fff0e7;
+      color: #df6421;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .forecast-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+      padding: 22px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #fff, #fff5ef 52%, #f0e8ff);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .forecast-value {
+      font-size: 34px;
+      font-weight: 900;
+      color: var(--purple-dark);
+      letter-spacing: -1px;
     }
 
     .mini-card { padding: 20px; }
@@ -465,7 +548,7 @@
 
     .result-row {
       display: grid;
-      grid-template-columns: 1fr 135px 180px 22px;
+      grid-template-columns: minmax(0, 1fr) 130px 175px 22px;
       gap: 16px;
       align-items: center;
       padding: 17px 0;
@@ -488,7 +571,7 @@
 
     .insights-grid {
       display: grid;
-      grid-template-columns: 1.08fr .92fr;
+      grid-template-columns: minmax(0, 1.08fr) minmax(280px, .92fr);
       gap: 20px;
     }
 
@@ -605,7 +688,7 @@
 
     .cta-banner {
       display: grid;
-      grid-template-columns: 1.2fr repeat(5, 1fr) 140px;
+      grid-template-columns: minmax(180px, 1.2fr) repeat(5, minmax(90px, 1fr)) 130px;
       gap: 18px;
       align-items: center;
       padding: 26px;
@@ -680,25 +763,42 @@
       margin: 24px 0 0;
     }
 
-    @media (max-width: 1180px) {
-      .app { grid-template-columns: 92px 1fr; }
+    @media (max-width: 1280px) {
+      .app { grid-template-columns: 92px minmax(0, 1fr); }
       .sidebar { padding: 22px 14px; }
       .logo span, .nav-label, .sidebar-card { display: none; }
       .nav-item { justify-content: center; }
-      .content { grid-template-columns: 1fr; }
-      .right-col { grid-template-columns: repeat(2, 1fr); }
+      .content { grid-template-columns: 1fr; padding: 24px; }
+      .right-col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .health-card { grid-template-columns: minmax(220px, .9fr) minmax(360px, 1.2fr); }
+      .health-list { grid-column: 1 / -1; }
+      .cta-banner { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .cta-banner > div:first-child { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 980px) {
+      .health-card, .insights-grid, .right-col { grid-template-columns: 1fr; }
+      .news-grid, .products, .boost-grid, .health-journey { grid-template-columns: 1fr; }
+      .result-row { grid-template-columns: 1fr; gap: 6px; }
+      .pill { justify-self: start; }
     }
 
     @media (max-width: 760px) {
       .app { grid-template-columns: 1fr; }
       .sidebar { display: none; }
-      .topbar { padding: 0 18px; }
+      .main { grid-template-rows: auto 1fr; }
+      .topbar { padding: 12px 18px; min-height: 68px; }
       .location { display: none; }
-      .content { padding: 22px; }
-      .hero-head, .health-card, .news-grid, .products, .boost-grid, .cta-banner, .right-col, .insights-grid { grid-template-columns: 1fr; display: grid; }
-      .result-row { grid-template-columns: 1fr; gap: 6px; }
+      .actions { width: 100%; justify-content: flex-end; }
+      .content { padding: 18px; }
+      .hero-head, .health-card, .news-grid, .products, .boost-grid, .health-journey, .cta-banner, .right-col, .insights-grid { grid-template-columns: 1fr; display: grid; }
       h1 { font-size: 28px; }
       .mode-switch { width: 100%; justify-content: space-between; }
+      .period-tabs { width: 100%; overflow-x: auto; }
+      .period-tabs span { flex: 1; text-align: center; }
+      .health-row.extended { grid-template-columns: 14px 1fr; }
+      .impact { grid-column: 2; align-items: flex-start; text-align: left; margin-top: 6px; }
+      .mini-chart svg text { font-size: 10px; }
     }
   </style>
 </head>
@@ -760,7 +860,7 @@
                     <div class="kpi-trend good">↑ +4 за 90 дней</div>
                   </div>
                 </div>
-                <p class="kpi-comment">Хороший уровень. Потенциал роста до 85 после выполнения рекомендаций.</p>
+                <p class="kpi-comment">Главный ограничитель: витамин D. Прогноз после выполнения плана — 85/100 за 2–3 месяца.</p>
               </article>
               <article class="kpi-card">
                 <div class="kpi-label"><span class="kpi-dot orange"></span>Биологический возраст</div>
@@ -770,7 +870,7 @@
                     <div class="kpi-trend good">−3 года от паспортного</div>
                   </div>
                 </div>
-                <p class="kpi-comment">Главный вклад: сердце, ферритин и метаболический профиль.</p>
+                <p class="kpi-comment">Прогноз после выполнения плана — 33 года. Основной резерв: витамины и обмен веществ.</p>
               </article>
             </div>
 
@@ -835,29 +935,59 @@
           <section>
             <div class="section-head">
               <div>
-                <h2>Что сделать, чтобы повысить индекс здоровья</h2>
-                <p class="muted" style="margin:4px 0 0">Приоритеты рассчитаны по вашим результатам и потенциальному влиянию на индекс</p>
+                <h2>Персональный план здоровья</h2>
+                <p class="muted" style="margin:4px 0 0">Маршрут после анализов: что сделать сейчас, когда повторить и какой эффект ожидается</p>
               </div>
-              <a class="link" href="#">Все рекомендации</a>
+              <a class="link" href="#">Открыть полный план</a>
             </div>
-            <div class="boost-grid">
-              <article class="card boost-card">
-                <div class="mini-icon orange">☀️</div>
-                <h3>Поднять витамин D</h3>
-                <p class="muted">Повторить 25-OH витамин D через 6–8 недель и обсудить коррекцию с врачом.</p>
-                <span class="boost-points">+7 баллов к индексу</span>
+
+            <div class="forecast-card" style="margin-bottom:18px">
+              <div>
+                <h3 style="margin-bottom:6px">Прогноз при выполнении плана</h3>
+                <p class="muted" style="margin:0">Индекс здоровья может вырасти с 78 до 85, а биологический возраст снизиться до 33 лет за 2–3 месяца.</p>
+              </div>
+              <div class="forecast-value">85 / 100</div>
+            </div>
+
+            <div class="health-journey">
+              <article class="card journey-card">
+                <span class="journey-step">Сейчас</span>
+                <h3>Закрыть дефицит витамина D</h3>
+                <p class="muted">Результат ниже целевого уровня. Рекомендуется обсудить коррекцию с врачом и зафиксировать план контроля.</p>
+                <div class="journey-meta">
+                  <span>Связанный фактор: Витамины</span>
+                  <span class="journey-effect">Потенциал: +7 к индексу</span>
+                </div>
               </article>
-              <article class="card boost-card">
-                <div class="mini-icon">🧪</div>
-                <h3>Удержать железо</h3>
-                <p class="muted">Контролировать ферритин и общий анализ крови, чтобы не потерять положительную динамику.</p>
-                <span class="boost-points">+4 балла к индексу</span>
+
+              <article class="card journey-card">
+                <span class="journey-step">Через 6–8 недель</span>
+                <h3>Повторить 25-OH витамин D</h3>
+                <p class="muted">Проверить динамику после коррекции и понять, двигается ли показатель к целевому диапазону.</p>
+                <div class="journey-meta">
+                  <span>Связанный фактор: Витамины</span>
+                  <span class="journey-effect">Контроль эффекта</span>
+                </div>
               </article>
-              <article class="card boost-card">
-                <div class="mini-icon purple">🏃</div>
+
+              <article class="card journey-card">
+                <span class="journey-step">Через 3 месяца</span>
                 <h3>Проверить метаболизм</h3>
-                <p class="muted">Добавить глюкозу, липидный профиль и HbA1c для оценки обмена веществ.</p>
-                <span class="boost-points">+5 баллов к индексу</span>
+                <p class="muted">Добавить глюкозу, HbA1c и липидный профиль, чтобы оценить резерв роста индекса.</p>
+                <div class="journey-meta">
+                  <span>Связанный фактор: Обмен веществ</span>
+                  <span class="journey-effect">Потенциал: +6 к индексу</span>
+                </div>
+              </article>
+
+              <article class="card journey-card">
+                <span class="journey-step">Плановый контроль</span>
+                <h3>Удержать сильные зоны</h3>
+                <p class="muted">Сердце, иммунитет и ферритин сейчас дают положительный вклад. Важно не потерять динамику.</p>
+                <div class="journey-meta">
+                  <span>Связанные факторы: Сердце, Иммунитет, Энергия</span>
+                  <span class="journey-effect">Потенциал: +5 к индексу</span>
+                </div>
               </article>
             </div>
           </section>
@@ -995,29 +1125,29 @@
 
         <aside class="right-col">
           <section class="card plan-card">
-            <h2 style="color:var(--purple-dark)">Персональный план здоровья</h2>
-            <p>Мы подготовили рекомендации на основе ваших результатов, динамики и целей.</p>
-            <a class="button" href="#">Посмотреть план</a>
+            <h2 style="color:var(--purple-dark)">Health Journey</h2>
+            <p>4 шага на ближайшие 3 месяца: закрыть дефицит, повторить анализ, проверить метаболизм и удержать сильные зоны.</p>
+            <a class="button" href="#">Посмотреть маршрут</a>
           </section>
 
           <section class="card recommend-card">
-            <div class="section-head"><h2>Рекомендации</h2></div>
+            <div class="section-head"><h2>Следующие действия</h2></div>
             <article class="recommend-item">
-              <h3>🗓 Повторите анализ</h3>
-              <p class="muted">Витамин D рекомендуется проверить через 6–8 недель для контроля динамики.</p>
+              <h3>☀️ Витамин D</h3>
+              <p class="muted">Главный ограничитель индекса: текущий вклад −9, потенциал восстановления +7.</p>
+              <a class="button secondary" href="#">Запланировать контроль</a>
+            </article>
+            <article class="recommend-item">
+              <h3>🧬 Метаболизм</h3>
+              <p class="muted">Самый большой резерв роста после витаминов: можно добавить до +6 к индексу.</p>
+              <a class="button secondary" href="#">Добавить в план</a>
+            </article>
+            <article class="recommend-item">
+              <h3>👨‍⚕️ Интерпретация</h3>
+              <p class="muted">Обсудите план коррекции и сроки повторных анализов с врачом DKL.</p>
               <a class="button secondary" href="#">Записаться</a>
             </article>
-            <article class="recommend-item">
-              <h3>📊 Pro-статистика</h3>
-              <p class="muted">Сравните динамику с вашей возрастной группой и сезонными нормами.</p>
-              <a class="button secondary" href="#">Открыть</a>
-            </article>
-            <article class="recommend-item">
-              <h3>👨‍⚕️ Консультация врача</h3>
-              <p class="muted">Получите интерпретацию результатов от врача DKL.</p>
-              <a class="button secondary" href="#">Записаться</a>
-            </article>
-            <a class="link" href="#">Все рекомендации</a>
+            <a class="link" href="#">Все действия</a>
           </section>
 
           <section class="card recommend-card">
